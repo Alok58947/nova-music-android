@@ -19,10 +19,13 @@ The Termux/aarch64 toolchain lives in `.toolchain/` and is gitignored. No system
 
 | Check | Command | Result |
 |---|---|---|
-| Debug build | `./scripts/build.sh :app:assembleDebug` | _pending_ |
-| Unit tests | `./scripts/build.sh :app:testDebugUnitTest` | _pending_ |
-| APK metadata | `aapt2 dump badging …` | _pending_ |
-| APK signature | `apksigner verify --print-certs …` | _pending_ |
+| Debug build | GitHub Actions `./gradlew --no-daemon assembleDebug` | **passed** — run [46863817343](https://github.com/Alok58947/nova-music-android/actions/runs/46863817343), 2m 40s |
+| Unit tests | GitHub Actions `./gradlew --no-daemon testDebugUnitTest` | **passed** — same run |
+| APK metadata | `aapt2 dump badging app-debug.apk` | `com.novamusic.app.debug`, version `1.0.0-debug`, minSdk 31, targetSdk 35 |
+| APK signature | `apksigner verify --print-certs app-debug.apk` | verified, Android Debug certificate |
+| APK size / hash | `sha256sum app-debug.apk` | 69 MB, `f677178fae680ad3e9ddae3aa215684443c94706759729c6accbbf6d66a7ebe1` |
+
+The Linux CI runner uses the standard x86_64 Android SDK. The project-local aarch64/Termux toolchain is only for building on the phone itself; repeated container restarts on the test host prevented a completed local build there, so the CI result is the authoritative build record.
 
 ## Unit test coverage
 
