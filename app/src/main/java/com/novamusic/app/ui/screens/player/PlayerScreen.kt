@@ -10,6 +10,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -88,6 +89,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -631,7 +634,36 @@ private fun ArtworkStage(
         animationSpec = infiniteRepeatable(tween(2_400), RepeatMode.Reverse),
         label = "glow",
     )
+    val ringAngle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(18_000, easing = LinearEasing)),
+        label = "art-ring",
+    )
+    val ringPrimary = MaterialTheme.colorScheme.primary
+    val ringSecondary = MaterialTheme.colorScheme.secondary
     Box(contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size + 18.dp)) {
+            if (isPlaying) {
+                rotate(ringAngle) {
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            listOf(
+                                Color.Transparent,
+                                ringPrimary.copy(alpha = 0.55f),
+                                ringSecondary.copy(alpha = 0.4f),
+                                Color.Transparent,
+                                Color.Transparent,
+                            )
+                        ),
+                        startAngle = 0f,
+                        sweepAngle = 280f,
+                        useCenter = false,
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
+            }
+        }
         Box(
             Modifier
                 .size(size + 30.dp)

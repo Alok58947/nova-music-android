@@ -6,12 +6,18 @@ NOVA MUSIC is a native Android music player built around **legal, free music sou
 
 ## Highlights
 
-- **Premium AMOLED interface** — deep black, dark purple, neon violet/magenta/cyan gradients, custom vector NOVA mark, bundled Outfit typeface.
+- **Liquid-glass interface** — frosted layered panels, floating navigation, large edge-lit artwork, soft aurora backdrops and a white-on-glass transport bar, built entirely with Compose. The layout is inspired by modern premium players but uses no third-party UI code, assets or branding.
 - **Real playback** — Media3 ExoPlayer, background `MediaSessionService`, notification and lock-screen controls, queue, shuffle, repeat, buffering and error states.
 - **Library** — favorites, custom playlists, playback history, offline downloads for permitted Jamendo tracks, local MediaStore library.
 - **Free providers** — Radio Browser (no key), Openverse (no key), Jamendo (free developer key), local files. Each can be disabled independently.
 - **Audio tools** — device equalizer and bass boost bound to the real audio session, sleep timer, LRC lyrics for local files, live waveform visualizer (with microphone permission).
 - **Privacy first** — no analytics, no ads, no tracking. Your Jamendo key and library stay on the device.
+
+## Design
+
+The default **Glass** theme uses simulated frosted glass rather than a live backdrop blur: layered translucent fills, 1 px white hairline borders, soft shadows and aurora gradients behind the content. This keeps scrolling smooth on low-end devices while preserving the premium look. Two solid themes (AMOLED and Dark) remain available in **Settings → Appearance**, along with four accent palettes.
+
+The visual direction is inspired by contemporary glass-style music players, including BitChord's public screenshots. NOVA contains no BitChord source code, assets, logo or other GPL material and is not affiliated with that project.
 
 ## Providers and legal scope
 

@@ -54,7 +54,8 @@ Runtime checks on the Moto E32 are pending installation of the debug APK. The fo
 - [ ] Jamendo download (only when the API allows it) completes and the file plays offline.
 - [ ] Search providers can be disabled independently in Settings.
 - [ ] External Spotify/YouTube Music links open the installed app or browser.
-- [ ] AMOLED and Dark Purple themes, accent switching, and text contrast.
+- [ ] Glass, AMOLED and Dark themes, accent switching, and text contrast.
+- [ ] Frosted panels remain readable over bright artwork; bottom bar and mini-player do not overlap content.
 
 ## Known limitations
 
