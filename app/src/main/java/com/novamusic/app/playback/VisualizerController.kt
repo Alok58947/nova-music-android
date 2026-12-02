@@ -67,7 +67,7 @@ class VisualizerController @Inject constructor() {
         }
         releaseVisualizer()
         val result = runCatching {
-            val effect = Visualizer(0, audioSessionId)
+            val effect = Visualizer(audioSessionId)
             val range = Visualizer.getCaptureSizeRange()
             runCatching { effect.captureSize = range[1].coerceAtMost(1024) }
             effect.setDataCaptureListener(

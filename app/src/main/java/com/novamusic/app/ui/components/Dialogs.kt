@@ -86,12 +86,12 @@ fun AddToPlaylistDialog(
                             modifier = Modifier.heightIn(max = 280.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            items(playlists, key = { it.id }) { playlist ->
+                            items(playlists, key = { it.playlist.id }) { playlist ->
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(12.dp))
-                                        .clickable { onPick(playlist.id) }
+                                        .clickable { onPick(playlist.playlist.id) }
                                         .padding(vertical = 9.dp, horizontal = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -119,7 +119,7 @@ fun AddToPlaylistDialog(
                                     Spacer(Modifier.width(11.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            playlist.name,
+                                            playlist.playlist.name,
                                             style = MaterialTheme.typography.titleSmall,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,

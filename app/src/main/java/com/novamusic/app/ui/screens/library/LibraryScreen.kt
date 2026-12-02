@@ -230,7 +230,7 @@ fun LibraryScreen(
                     PlaylistManageRow(
                         name = playlist.playlist.name,
                         trackCount = playlist.trackCount,
-                        onClick = { onOpenPlaylist(playlist.id) },
+                        onClick = { onOpenPlaylist(playlist.playlist.id) },
                         onRename = { renameTarget = playlist },
                         onDelete = { deleteTarget = playlist },
                     )
@@ -342,7 +342,7 @@ fun LibraryScreen(
             confirmLabel = "Save",
             onDismiss = { renameTarget = null },
             onConfirm = { name ->
-                viewModel.renamePlaylist(target.id, name)
+                viewModel.renamePlaylist(target.playlist.id, name)
                 renameTarget = null
             },
         )
@@ -359,7 +359,7 @@ fun LibraryScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.deletePlaylist(target.id)
+                    viewModel.deletePlaylist(target.playlist.id)
                     deleteTarget = null
                 }) { Text("Delete") }
             },

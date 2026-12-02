@@ -300,11 +300,11 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
-            items(state.playlists.take(3), key = { it.id }) { playlist ->
+            items(state.playlists.take(3), key = { it.playlist.id }) { playlist ->
                 PlaylistTile(
                     name = playlist.playlist.name,
                     trackCount = playlist.trackCount,
-                    onClick = { onOpenPlaylist(playlist.id) },
+                    onClick = { onOpenPlaylist(playlist.playlist.id) },
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
