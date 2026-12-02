@@ -74,6 +74,16 @@ Keys are never committed to this repository. The app stores the key in app-priva
 
 ## Installation
 
+### Preview APK
+
+Download the CI-built preview from the [latest prerelease](https://github.com/Alok58947/nova-music-android/releases/tag/v1.0.0-preview.1):
+
+[`nova-music-1.0.0-preview-debug.apk`](https://github.com/Alok58947/nova-music-android/releases/download/v1.0.0-preview.1/nova-music-1.0.0-preview-debug.apk)
+
+It is debug-signed, targets Android 12+, and uses the package id `com.novamusic.app.debug`, so it installs alongside a future release build. Enable "install unknown apps" for your browser or file manager, then open the downloaded APK. Runtime testing on a physical device is pending; see [docs/TESTING.md](docs/TESTING.md).
+
+### Build it yourself
+
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
