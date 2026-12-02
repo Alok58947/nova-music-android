@@ -17,7 +17,7 @@ NOVA MUSIC is a native Android music player built around **legal, free music sou
 
 The default **Glass** theme uses simulated frosted glass rather than a live backdrop blur: layered translucent fills, 1 px white hairline borders, soft shadows and aurora gradients behind the content. This keeps scrolling smooth on low-end devices while preserving the premium look. Two solid themes (AMOLED and Dark) remain available in **Settings → Appearance**, along with four accent palettes.
 
-The visual direction is inspired by contemporary glass-style music players, including BitChord's public screenshots. NOVA contains no BitChord source code, assets, logo or other GPL material and is not affiliated with that project.
+The visual direction is inspired by contemporary glass-style music players, including BitChord's public screenshots. NOVA contains no BitChord source code, assets, logo or other GPL material and is not affiliated with that project. Design tokens and component rules are documented in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Providers and legal scope
 
@@ -107,7 +107,7 @@ app/src/main/java/com/novamusic/app/
 └── ui/            Compose theme, screens and components
 ```
 
-Architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Visual system: [docs/DESIGN.md](docs/DESIGN.md). Provider scope: [docs/PROVIDERS.md](docs/PROVIDERS.md).
 
 ## License and credits
 
