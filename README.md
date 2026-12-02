@@ -2,7 +2,7 @@
 
 NOVA MUSIC is a native Android music player built around **legal, free music sources**. It combines a local on-device library, community internet radio, Creative Commons audio from Openverse, and an optional Jamendo integration that uses your own free API key.
 
-> **Status:** work in progress. Build and test results are documented in [docs/TESTING.md](docs/TESTING.md). Features that could not be verified on hardware are listed there and are not advertised as working.
+> **Status:** buildable preview. Continuous integration compiles the debug APK and runs JVM unit tests on every push. On-device verification on a Motorola Moto E32 (Android 12) is pending; see [docs/TESTING.md](docs/TESTING.md) for the exact tested/untested list. Features that could not be verified on hardware are not advertised as working.
 
 ## Highlights
 
@@ -44,6 +44,10 @@ cd nova-music-android
 ```
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Automated build
+
+Every push to `main` runs the **Android CI** workflow, which builds the debug APK and runs the JVM unit tests. The APK is attached to the workflow run as the `nova-music-debug` artifact. See [Actions](https://github.com/Alok58947/nova-music-android/actions) and [docs/TESTING.md](docs/TESTING.md).
 
 ### Termux / aarch64 (this project's validated path)
 
