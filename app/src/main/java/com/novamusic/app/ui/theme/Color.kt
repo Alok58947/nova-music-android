@@ -4,12 +4,20 @@ import androidx.compose.ui.graphics.Color
 import com.novamusic.app.core.model.AccentColor
 
 val NovaBlack = Color(0xFF000000)
-val NovaDeep = Color(0xFF07040C)
-val NovaSurface = Color(0xFF120B1C)
-val NovaSurfaceHigh = Color(0xFF1B1028)
-val NovaBorder = Color(0xFF2A1B3D)
-val NovaWhite = Color(0xFFF6F2FF)
-val NovaMuted = Color(0xFFA99BBF)
+val NovaDeep = Color(0xFF07080D)
+val NovaSurface = Color(0xFF141722)
+val NovaSurfaceHigh = Color(0xFF1C2030)
+val NovaBorder = Color(0xFF2A3040)
+val NovaWhite = Color(0xFFF5F6FA)
+val NovaMuted = Color(0xFFA7ACBD)
+
+// Liquid-glass palette: ink background, milky translucent panels, cool highlights.
+val GlassInk = Color(0xFF08090F)
+val GlassSurface = Color(0xFF141722)
+val GlassSurfaceHigh = Color(0xFF1C2030)
+val GlassMuted = Color(0xFFB4B9C9)
+val GlassHairline = Color(0x2EFFFFFF)
+val GlassHighlight = Color(0x18FFFFFF)
 
 val VioletA = Color(0xFF8B5CF6)
 val VioletB = Color(0xFFC084FC)

@@ -84,12 +84,13 @@ enum class AudioQuality(val storageKey: String, val label: String) {
 }
 
 enum class AppTheme(val storageKey: String, val label: String) {
-    AMOLED("amoled", "AMOLED black"),
-    DARK("dark", "Dark purple");
+    GLASS("glass", "Glass"),
+    AMOLED("amoled", "AMOLED"),
+    DARK("dark", "Dark");
 
     companion object {
         fun from(value: String?): AppTheme =
-            entries.firstOrNull { it.storageKey == value } ?: AMOLED
+            entries.firstOrNull { it.storageKey == value } ?: GLASS
     }
 }
 

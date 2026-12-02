@@ -90,11 +90,12 @@ fun SquareArtwork(
     fallbackText: String,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
+    shape: Shape = RoundedCornerShape(20.dp),
 ) = Artwork(
     url = url,
     fallbackText = fallbackText,
     modifier = modifier,
-    shape = RoundedCornerShape(18.dp),
+    shape = shape,
     contentDescription = contentDescription,
 )
 

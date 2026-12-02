@@ -42,9 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.novamusic.app.playback.PlaybackUiState
+import com.novamusic.app.ui.theme.LocalNovaGlass
 import com.novamusic.app.ui.theme.NovaMuted
-import com.novamusic.app.ui.theme.NovaSurface
-import com.novamusic.app.ui.theme.NovaSurfaceHigh
 
 @Composable
 fun MiniPlayer(
@@ -61,114 +60,109 @@ fun MiniPlayer(
         modifier = modifier,
     ) {
         val track = state.current ?: return@AnimatedVisibility
+        val glass = LocalNovaGlass.current
         val progress = if (state.durationMs > 0) {
             (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
         } else {
             0f
         }
         val animatedProgress by animateFloatAsState(progress, label = "mini-progress")
-        Column(
-            Modifier
+        GlassPanel(
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp)
+                .padding(horizontal = 14.dp)
                 .padding(bottom = 8.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            NovaSurfaceHigh.copy(alpha = 0.98f),
-                            NovaSurface.copy(alpha = 0.98f),
-                        )
-                    )
-                )
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                    RoundedCornerShape(22.dp),
-                )
+                .clip(RoundedCornerShape(26.dp))
                 .clickable(onClick = onOpenPlayer),
+            shape = RoundedCornerShape(26.dp),
+            strong = true,
         ) {
-            Row(
-                Modifier.padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SquareArtwork(
-                    url = track.artworkUrl,
-                    fallbackText = track.title,
-                    modifier = Modifier.size(46.dp),
-                    contentDescription = null,
-                )
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        track.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        if (state.isBuffering) "Buffering…" else track.artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (state.isBuffering) MaterialTheme.colorScheme.primary else NovaMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(
-                    Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
+            Column {
+                Row(
+                    Modifier.padding(9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onTogglePlay, modifier = Modifier.fillMaxSize()) {
-                        if (state.isBuffering) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                        } else {
-                            Icon(
-                                if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (state.isPlaying) "Pause" else "Play",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(23.dp),
-                            )
+                    SquareArtwork(
+                        url = track.artworkUrl,
+                        fallbackText = track.title,
+                        modifier = Modifier.size(48.dp),
+                        contentDescription = null,
+                    )
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            track.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            if (state.isBuffering) "Buffering…" else track.artist,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (state.isBuffering) MaterialTheme.colorScheme.primary else NovaMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (glass) Color.White.copy(alpha = 0.92f)
+                                else MaterialTheme.colorScheme.primary
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        IconButton(onClick = onTogglePlay, modifier = Modifier.fillMaxSize()) {
+                            if (state.isBuffering) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = if (glass) Color(0xFF14151C) else MaterialTheme.colorScheme.onPrimary,
+                                )
+                            } else {
+                                Icon(
+                                    if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                    contentDescription = if (state.isPlaying) "Pause" else "Play",
+                                    tint = if (glass) Color(0xFF14151C) else MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(23.dp),
+                                )
+                            }
                         }
                     }
+                    IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Rounded.SkipNext,
+                            contentDescription = "Next",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
-                IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        Icons.Rounded.SkipNext,
-                        contentDescription = "Next",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(Color.White.copy(alpha = 0.06f))
-            ) {
                 Box(
                     Modifier
-                        .fillMaxWidth(animatedProgress)
+                        .fillMaxWidth()
                         .height(2.dp)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.primary,
-                                    MaterialTheme.colorScheme.secondary,
+                        .background(Color.White.copy(alpha = if (glass) 0.08f else 0.06f))
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(animatedProgress)
+                            .height(2.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.primary,
+                                        MaterialTheme.colorScheme.secondary,
+                                    )
                                 )
                             )
-                        )
-                )
+                    )
+                }
             }
         }
     }
@@ -179,7 +173,7 @@ fun MiniPlayerPlaceholder(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
         shape = RoundedCornerShape(20.dp),
-        color = NovaSurface.copy(alpha = 0.6f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
     ) {
         Text(
             "Nothing playing",
@@ -200,9 +194,9 @@ fun PlaybackErrorBanner(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFF2A1119))
-            .border(1.dp, Color(0xFF63243A), RoundedCornerShape(14.dp))
+            .border(1.dp, Color(0xFF63243A), RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

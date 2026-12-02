@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.map
 private val Context.novaDataStore: DataStore<Preferences> by preferencesDataStore(name = "nova_settings")
 
 data class AppSettings(
-    val theme: AppTheme = AppTheme.AMOLED,
+    val theme: AppTheme = AppTheme.GLASS,
     val accent: AccentColor = AccentColor.VIOLET,
     val quality: AudioQuality = AudioQuality.AUTO,
     val wifiOnlyDownloads: Boolean = true,

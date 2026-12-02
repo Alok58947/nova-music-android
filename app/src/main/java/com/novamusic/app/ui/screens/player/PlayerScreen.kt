@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +33,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,6 +83,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -98,15 +102,16 @@ import coil.compose.AsyncImage
 import com.novamusic.app.core.util.formatDuration
 import com.novamusic.app.playback.VisualizerState
 import com.novamusic.app.ui.components.AddToPlaylistDialog
+import com.novamusic.app.ui.components.GlassIconButton
+import com.novamusic.app.ui.components.GlassPanel
 import com.novamusic.app.ui.components.LiveBadge
 import com.novamusic.app.ui.components.SleepTimerDialog
 import com.novamusic.app.ui.components.SquareArtwork
 import com.novamusic.app.ui.components.TrackInfoDialog
 import com.novamusic.app.ui.components.formatCountdown
 import com.novamusic.app.ui.components.providerDisplayName
+import com.novamusic.app.ui.theme.LocalNovaGlass
 import com.novamusic.app.ui.theme.NovaMuted
-import com.novamusic.app.ui.theme.NovaSurface
-import com.novamusic.app.ui.theme.NovaSurfaceHigh
 
 @Composable
 fun PlayerScreen(
@@ -214,109 +219,124 @@ fun PlayerScreen(
                     visualizer = visualizer,
                 )
                 Spacer(Modifier.height(22.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                GlassPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(30.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+                    strong = true,
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                track.title,
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            if (track.isLive) {
-                                Spacer(Modifier.width(8.dp))
-                                LiveBadge()
-                            }
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            track.artist,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = NovaMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(5.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                providerDisplayName(track.providerId).uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            if (!track.licenseLabel.isNullOrBlank()) {
+                    Column {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        track.title,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    if (track.isLive) {
+                                        Spacer(Modifier.width(8.dp))
+                                        LiveBadge()
+                                    }
+                                }
+                                Spacer(Modifier.height(4.dp))
                                 Text(
-                                    "  •  ${track.licenseLabel}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = NovaMuted,
+                                    track.artist,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                Spacer(Modifier.height(5.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        providerDisplayName(track.providerId),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    if (!track.licenseLabel.isNullOrBlank()) {
+                                        Text(
+                                            "  •  ${track.licenseLabel}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
                             }
+                            Spacer(Modifier.width(10.dp))
+                            GlassIconButton(
+                                icon = if (extras.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                contentDescription = if (extras.isFavorite) "Remove favorite" else "Add favorite",
+                                onClick = viewModel::toggleFavorite,
+                                size = 44.dp,
+                                tint = if (extras.isFavorite) MaterialTheme.colorScheme.secondary
+                                else MaterialTheme.colorScheme.onSurface,
+                            )
                         }
-                    }
-                    IconButton(onClick = viewModel::toggleFavorite) {
-                        Icon(
-                            if (extras.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = if (extras.isFavorite) "Remove favorite" else "Add favorite",
-                            tint = if (extras.isFavorite) MaterialTheme.colorScheme.secondary
-                            else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(26.dp),
+                        Spacer(Modifier.height(12.dp))
+                        SeekBar(
+                            positionMs = playback.positionMs,
+                            durationMs = playback.durationMs.takeIf { it > 0 } ?: track.durationMs,
+                            live = track.isLive,
+                            onSeek = viewModel::seekTo,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        TransportControls(
+                            isPlaying = playback.isPlaying,
+                            isBuffering = playback.isBuffering,
+                            shuffle = playback.shuffle,
+                            repeatMode = playback.repeatMode,
+                            onTogglePlay = viewModel::togglePlayPause,
+                            onNext = viewModel::next,
+                            onPrevious = viewModel::previous,
+                            onShuffle = viewModel::toggleShuffle,
+                            onRepeat = viewModel::cycleRepeat,
                         )
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                SeekBar(
-                    positionMs = playback.positionMs,
-                    durationMs = playback.durationMs.takeIf { it > 0 } ?: track.durationMs,
-                    live = track.isLive,
-                    onSeek = viewModel::seekTo,
-                )
-                Spacer(Modifier.height(6.dp))
-                TransportControls(
-                    isPlaying = playback.isPlaying,
-                    isBuffering = playback.isBuffering,
-                    shuffle = playback.shuffle,
-                    repeatMode = playback.repeatMode,
-                    onTogglePlay = viewModel::togglePlayPause,
-                    onNext = viewModel::next,
-                    onPrevious = viewModel::previous,
-                    onShuffle = viewModel::toggleShuffle,
-                    onRepeat = viewModel::cycleRepeat,
-                )
-                Spacer(Modifier.height(18.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                Spacer(Modifier.height(14.dp))
+                GlassPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp),
                 ) {
-                    UtilityButton(
-                        icon = Icons.Rounded.QueueMusic,
-                        label = "Queue",
-                        onClick = onOpenQueue,
-                    )
-                    UtilityButton(
-                        icon = Icons.Rounded.Subtitles,
-                        label = "Lyrics",
-                        onClick = { showLyrics = true },
-                    )
-                    UtilityButton(
-                        icon = Icons.Rounded.Equalizer,
-                        label = "EQ",
-                        onClick = onOpenEqualizer,
-                    )
-                    UtilityButton(
-                        icon = Icons.Rounded.Timer,
-                        label = if (sleepRemaining != null) formatCountdown(sleepRemaining ?: 0L) else "Sleep",
-                        onClick = { showSleepDialog = true },
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                    ) {
+                        UtilityButton(
+                            icon = Icons.Rounded.QueueMusic,
+                            label = "Queue",
+                            onClick = onOpenQueue,
+                        )
+                        UtilityButton(
+                            icon = Icons.Rounded.Subtitles,
+                            label = "Lyrics",
+                            onClick = { showLyrics = true },
+                        )
+                        UtilityButton(
+                            icon = Icons.Rounded.Equalizer,
+                            label = "EQ",
+                            onClick = onOpenEqualizer,
+                        )
+                        UtilityButton(
+                            icon = Icons.Rounded.Timer,
+                            label = if (sleepRemaining != null) formatCountdown(sleepRemaining ?: 0L) else "Sleep",
+                            onClick = { showSleepDialog = true },
+                        )
+                    }
                 }
                 if (visualizer.enabled) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(14.dp))
                     VisualizerPanel(visualizer)
                 }
                 Spacer(Modifier.height(20.dp))
@@ -450,44 +470,84 @@ private fun PlayerBackdrop(
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
     val background = MaterialTheme.colorScheme.background
+    val glass = LocalNovaGlass.current
     Box(Modifier.fillMaxSize().background(background)) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF1B0A2C),
-                        Color(0xFF0B0612),
-                        background,
+            if (glass) {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0xFF11141F),
+                            Color(0xFF0A0C13),
+                            background,
+                        )
                     )
                 )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(primary.copy(alpha = 0.32f), Color.Transparent),
-                    center = Offset(size.width * 0.85f, size.height * 0.08f),
-                    radius = size.width * 0.75f,
-                ),
-                radius = size.width * 0.75f,
-                center = Offset(size.width * 0.85f, size.height * 0.08f),
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(secondary.copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(size.width * 0.05f, size.height * 0.42f),
-                    radius = size.width * 0.8f,
-                ),
-                radius = size.width * 0.8f,
-                center = Offset(size.width * 0.05f, size.height * 0.42f),
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(tertiary.copy(alpha = 0.10f), Color.Transparent),
-                    center = Offset(size.width * 0.5f, size.height * 1.05f),
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(primary.copy(alpha = 0.34f), Color.Transparent),
+                        center = Offset(size.width * 0.82f, size.height * 0.05f),
+                        radius = size.width * 0.9f,
+                    ),
                     radius = size.width * 0.9f,
-                ),
-                radius = size.width * 0.9f,
-                center = Offset(size.width * 0.5f, size.height * 1.05f),
-            )
+                    center = Offset(size.width * 0.82f, size.height * 0.05f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(secondary.copy(alpha = 0.18f), Color.Transparent),
+                        center = Offset(size.width * 0.02f, size.height * 0.4f),
+                        radius = size.width * 0.85f,
+                    ),
+                    radius = size.width * 0.85f,
+                    center = Offset(size.width * 0.02f, size.height * 0.4f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(tertiary.copy(alpha = 0.12f), Color.Transparent),
+                        center = Offset(size.width * 0.6f, size.height * 1.05f),
+                        radius = size.width * 0.95f,
+                    ),
+                    radius = size.width * 0.95f,
+                    center = Offset(size.width * 0.6f, size.height * 1.05f),
+                )
+            } else {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0xFF1B0A2C),
+                            Color(0xFF0B0612),
+                            background,
+                        )
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(primary.copy(alpha = 0.32f), Color.Transparent),
+                        center = Offset(size.width * 0.85f, size.height * 0.08f),
+                        radius = size.width * 0.75f,
+                    ),
+                    radius = size.width * 0.75f,
+                    center = Offset(size.width * 0.85f, size.height * 0.08f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(secondary.copy(alpha = 0.16f), Color.Transparent),
+                        center = Offset(size.width * 0.05f, size.height * 0.42f),
+                        radius = size.width * 0.8f,
+                    ),
+                    radius = size.width * 0.8f,
+                    center = Offset(size.width * 0.05f, size.height * 0.42f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(tertiary.copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(size.width * 0.5f, size.height * 1.05f),
+                        radius = size.width * 0.9f,
+                    ),
+                    radius = size.width * 0.9f,
+                    center = Offset(size.width * 0.5f, size.height * 1.05f),
+                )
+            }
         }
         if (dynamicArtwork && !artUrl.isNullOrBlank()) {
             AsyncImage(
@@ -496,8 +556,21 @@ private fun PlayerBackdrop(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(64.dp)
-                    .alpha(0.24f),
+                    .blur(72.dp)
+                    .alpha(if (glass) 0.34f else 0.24f),
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Transparent,
+                                background.copy(alpha = 0.32f),
+                                background.copy(alpha = 0.86f),
+                            )
+                        )
+                    )
             )
         }
     }
@@ -512,37 +585,33 @@ private fun TopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Close player",
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(30.dp),
-            )
-        }
+        GlassIconButton(
+            icon = Icons.Rounded.KeyboardArrowDown,
+            contentDescription = "Close player",
+            onClick = onBack,
+        )
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "NOW PLAYING",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold,
             )
+            Spacer(Modifier.height(1.dp))
             Text(
                 providerDisplayName(source),
                 style = MaterialTheme.typography.bodySmall,
                 color = NovaMuted,
             )
         }
-        IconButton(onClick = onMore) {
-            Icon(
-                Icons.Rounded.MoreHoriz,
-                contentDescription = "More options",
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
+        GlassIconButton(
+            icon = Icons.Rounded.MoreHoriz,
+            contentDescription = "More options",
+            onClick = onMore,
+        )
     }
 }
 
@@ -554,22 +623,23 @@ private fun ArtworkStage(
     size: Dp,
     visualizer: VisualizerState,
 ) {
+    val glass = LocalNovaGlass.current
     val transition = rememberInfiniteTransition(label = "art-pulse")
     val glow by transition.animateFloat(
-        initialValue = 0.32f,
-        targetValue = 0.6f,
+        initialValue = if (glass) 0.22f else 0.32f,
+        targetValue = if (glass) 0.46f else 0.6f,
         animationSpec = infiniteRepeatable(tween(2_400), RepeatMode.Reverse),
         label = "glow",
     )
     Box(contentAlignment = Alignment.Center) {
         Box(
             Modifier
-                .size(size + 22.dp)
-                .clip(RoundedCornerShape(40.dp))
+                .size(size + 30.dp)
+                .clip(RoundedCornerShape(46.dp))
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = if (isPlaying) glow else 0.18f),
+                            MaterialTheme.colorScheme.primary.copy(alpha = if (isPlaying) glow else 0.16f),
                             MaterialTheme.colorScheme.secondary.copy(alpha = 0.08f),
                             Color.Transparent,
                         )
@@ -581,12 +651,19 @@ private fun ArtworkStage(
             fallbackText = title,
             modifier = Modifier
                 .size(size)
+                .shadow(
+                    elevation = 32.dp,
+                    shape = RoundedCornerShape(32.dp),
+                    ambientColor = Color.Black.copy(alpha = 0.55f),
+                    spotColor = Color.Black.copy(alpha = 0.65f),
+                )
                 .border(
                     1.dp,
-                    Color.White.copy(alpha = 0.12f),
-                    RoundedCornerShape(30.dp),
+                    Color.White.copy(alpha = if (glass) 0.2f else 0.12f),
+                    RoundedCornerShape(32.dp),
                 ),
             contentDescription = title,
+            shape = RoundedCornerShape(32.dp),
         )
     }
 }
@@ -622,6 +699,8 @@ private fun SeekBar(
     }
     val max = durationMs.coerceAtLeast(1L).toFloat()
     val current = if (dragging) dragValue else positionMs.coerceIn(0L, durationMs).toFloat()
+    val glass = LocalNovaGlass.current
+    val accent = if (glass) Color.White else MaterialTheme.colorScheme.primary
     Column(Modifier.fillMaxWidth()) {
         Slider(
             value = current.coerceIn(0f, max),
@@ -635,22 +714,22 @@ private fun SeekBar(
             },
             valueRange = 0f..max,
             colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+                thumbColor = accent,
+                activeTrackColor = accent,
+                inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
             ),
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
             Text(
                 formatDuration(if (dragging) dragValue.toLong() else positionMs),
                 style = MaterialTheme.typography.labelSmall,
-                color = NovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 formatDuration(durationMs),
                 style = MaterialTheme.typography.labelSmall,
-                color = NovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -668,6 +747,7 @@ private fun TransportControls(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
 ) {
+    val glass = LocalNovaGlass.current
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -677,7 +757,11 @@ private fun TransportControls(
             Icon(
                 Icons.Rounded.Shuffle,
                 contentDescription = if (shuffle) "Shuffle on" else "Shuffle off",
-                tint = if (shuffle) MaterialTheme.colorScheme.primary else NovaMuted,
+                tint = when {
+                    shuffle && glass -> Color.White
+                    shuffle -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -685,36 +769,55 @@ private fun TransportControls(
             Icon(
                 Icons.Rounded.SkipPrevious,
                 contentDescription = "Previous",
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(34.dp),
             )
         }
         Box(
             Modifier
-                .size(76.dp)
+                .size(74.dp)
+                .shadow(
+                    elevation = if (glass) 18.dp else 0.dp,
+                    shape = CircleShape,
+                    ambientColor = Color.Black.copy(alpha = 0.5f),
+                    spotColor = Color.Black.copy(alpha = 0.55f),
+                )
                 .clip(CircleShape)
                 .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary,
+                    if (glass) {
+                        Brush.verticalGradient(
+                            listOf(Color.White, Color(0xFFE3E6EF))
                         )
-                    )
+                    } else {
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.secondary,
+                            )
+                        )
+                    }
+                )
+                .border(
+                    1.dp,
+                    if (glass) Color.White.copy(alpha = 0.65f)
+                    else Color.White.copy(alpha = 0.18f),
+                    CircleShape,
                 )
                 .clickable(onClick = onTogglePlay),
             contentAlignment = Alignment.Center,
         ) {
+            val controlTint = if (glass) Color(0xFF14161D) else Color(0xFF160A22)
             if (isBuffering) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(28.dp),
                     strokeWidth = 2.5.dp,
-                    color = Color(0xFF160A22),
+                    color = controlTint,
                 )
             } else {
                 Icon(
                     if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = if (isPlaying) "Pause" else "Play",
-                    tint = Color(0xFF160A22),
+                    tint = controlTint,
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -723,7 +826,7 @@ private fun TransportControls(
             Icon(
                 Icons.Rounded.SkipNext,
                 contentDescription = "Next",
-                tint = MaterialTheme.colorScheme.onBackground,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(34.dp),
             )
         }
@@ -735,7 +838,11 @@ private fun TransportControls(
                     2 -> "Repeat all"
                     else -> "Repeat off"
                 },
-                tint = if (repeatMode != 0) MaterialTheme.colorScheme.primary else NovaMuted,
+                tint = when {
+                    repeatMode != 0 && glass -> Color.White
+                    repeatMode != 0 -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -748,10 +855,11 @@ private fun UtilityButton(
     label: String,
     onClick: () -> Unit,
 ) {
+    val glass = LocalNovaGlass.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
@@ -759,7 +867,16 @@ private fun UtilityButton(
             Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(NovaSurface.copy(alpha = 0.75f)),
+                .background(
+                    if (glass) Color.White.copy(alpha = 0.08f)
+                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f)
+                )
+                .border(
+                    1.dp,
+                    if (glass) Color.White.copy(alpha = 0.12f)
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    CircleShape,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -773,7 +890,7 @@ private fun UtilityButton(
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = NovaMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
     }
@@ -781,80 +898,80 @@ private fun UtilityButton(
 
 @Composable
 private fun VisualizerPanel(visualizer: VisualizerState) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(NovaSurface.copy(alpha = 0.5f))
-            .padding(14.dp),
+    GlassPanel(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        contentPadding = PaddingValues(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Rounded.Mic,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                "LIVE VISUALIZER",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                if (visualizer.available) "From the audio session" else "Unavailable",
-                style = MaterialTheme.typography.labelSmall,
-                color = NovaMuted,
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        if (visualizer.available) {
-            val bars = visualizer.bars
-            val primary = MaterialTheme.colorScheme.primary
-            val secondary = MaterialTheme.colorScheme.secondary
-            Canvas(Modifier.fillMaxWidth().height(48.dp)) {
-                if (bars.isEmpty()) {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.1f),
-                        start = Offset(0f, size.height / 2),
-                        end = Offset(size.width, size.height / 2),
-                        strokeWidth = 2f,
-                    )
-                } else {
-                    val gap = 3f
-                    val barWidth = (size.width - gap * (bars.size - 1)) / bars.size
-                    bars.forEachIndexed { index, value ->
-                        val h = (value * size.height).coerceAtLeast(2f)
-                        drawLine(
-                            brush = Brush.verticalGradient(
-                                listOf(
-                                    primary,
-                                    secondary,
-                                )
-                            ),
-                            start = Offset(index * (barWidth + gap), size.height / 2 - h / 2),
-                            end = Offset(index * (barWidth + gap), size.height / 2 + h / 2),
-                            strokeWidth = barWidth,
-                            cap = StrokeCap.Round,
-                        )
-                    }
-                }
-            }
-            if (bars.isEmpty()) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.Mic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(15.dp),
+                )
+                Spacer(Modifier.width(6.dp))
                 Text(
-                    "Waiting for audio…",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NovaMuted,
+                    "LIVE VISUALIZER",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    if (visualizer.available) "From the audio session" else "Unavailable",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        } else {
-            Text(
-                visualizer.message ?: "This output does not support waveform capture.",
-                style = MaterialTheme.typography.bodySmall,
-                color = NovaMuted,
-            )
+            Spacer(Modifier.height(10.dp))
+            if (visualizer.available) {
+                val bars = visualizer.bars
+                val primary = MaterialTheme.colorScheme.primary
+                val secondary = MaterialTheme.colorScheme.secondary
+                Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+                    if (bars.isEmpty()) {
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.1f),
+                            start = Offset(0f, size.height / 2),
+                            end = Offset(size.width, size.height / 2),
+                            strokeWidth = 2f,
+                        )
+                    } else {
+                        val gap = 3f
+                        val barWidth = (size.width - gap * (bars.size - 1)) / bars.size
+                        bars.forEachIndexed { index, value ->
+                            val h = (value * size.height).coerceAtLeast(2f)
+                            drawLine(
+                                brush = Brush.verticalGradient(
+                                    listOf(
+                                        primary,
+                                        secondary,
+                                    )
+                                ),
+                                start = Offset(index * (barWidth + gap), size.height / 2 - h / 2),
+                                end = Offset(index * (barWidth + gap), size.height / 2 + h / 2),
+                                strokeWidth = barWidth,
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                    }
+                }
+                if (bars.isEmpty()) {
+                    Text(
+                        "Waiting for audio…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                Text(
+                    visualizer.message ?: "This output does not support waveform capture.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -873,7 +990,8 @@ private fun LyricsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = NovaSurfaceHigh,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
     ) {
         Column(
             Modifier

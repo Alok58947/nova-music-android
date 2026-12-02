@@ -38,15 +38,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.novamusic.app.core.model.Album
 import com.novamusic.app.core.model.Artist
 import com.novamusic.app.core.model.NovaMix
@@ -54,6 +58,7 @@ import com.novamusic.app.core.model.Track
 import com.novamusic.app.core.util.greetingForHour
 import com.novamusic.app.ui.components.AlbumCard
 import com.novamusic.app.ui.components.ArtistCard
+import com.novamusic.app.ui.components.GlassIconButton
 import com.novamusic.app.ui.components.LoadingRows
 import com.novamusic.app.ui.components.MixTile
 import com.novamusic.app.ui.components.NovaWordmark
@@ -62,6 +67,7 @@ import com.novamusic.app.ui.components.SectionHeader
 import com.novamusic.app.ui.components.StationCard
 import com.novamusic.app.ui.components.TrackCard
 import com.novamusic.app.ui.components.WarningNote
+import com.novamusic.app.ui.theme.LocalNovaGlass
 import com.novamusic.app.ui.theme.NovaMuted
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -358,69 +364,66 @@ private fun HomeHeader(
     onSearch: () -> Unit,
     onRefresh: () -> Unit,
 ) {
+    val glass = LocalNovaGlass.current
     Column(
         Modifier
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(top = 10.dp),
+            .padding(top = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    date.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    greeting,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                    .clickable(onClick = onRefresh),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (refreshing) {
+            NovaWordmark(compact = true)
+            Spacer(Modifier.weight(1f))
+            if (refreshing) {
+                Box(
+                    Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (glass) Color.White.copy(alpha = 0.08f)
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)
+                        )
+                        .border(
+                            1.dp,
+                            if (glass) Color.White.copy(alpha = 0.14f)
+                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(19.dp),
+                        modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                } else {
-                    Icon(
-                        Icons.Rounded.Refresh,
-                        contentDescription = "Refresh",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(21.dp),
-                    )
                 }
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                    .clickable(onClick = onSearch),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = "Search",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+            } else {
+                GlassIconButton(
+                    icon = Icons.Rounded.Refresh,
+                    contentDescription = "Refresh",
+                    onClick = onRefresh,
                 )
             }
+            Spacer(Modifier.width(8.dp))
+            GlassIconButton(
+                icon = Icons.Rounded.Search,
+                contentDescription = "Search",
+                onClick = onSearch,
+            )
         }
-        Spacer(Modifier.height(6.dp))
-        NovaWordmark(compact = true)
+        Spacer(Modifier.height(24.dp))
+        Text(
+            "$greeting.",
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            date,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -431,25 +434,55 @@ private fun HeroCard(
     onExplore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val glass = LocalNovaGlass.current
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
+    val artUrl = track?.artworkUrl
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(212.dp)
-            .clip(RoundedCornerShape(30.dp))
+            .height(238.dp)
+            .clip(RoundedCornerShape(32.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF2A0B45), Color(0xFF42104D), Color(0xFF160A2C)),
+                    listOf(Color(0xFF23293A), Color(0xFF12151F), Color(0xFF08090F)),
                 )
             )
-            .border(1.dp, primary.copy(alpha = 0.25f), RoundedCornerShape(30.dp)),
+            .border(
+                1.dp,
+                Color.White.copy(alpha = if (glass) 0.16f else 0.08f),
+                RoundedCornerShape(32.dp),
+            ),
     ) {
+        if (!artUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = artUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(26.dp)
+                    .alpha(0.58f),
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Black.copy(alpha = 0.18f),
+                                Color.Black.copy(alpha = 0.58f),
+                                Color(0xFF07080D).copy(alpha = 0.82f),
+                            )
+                        )
+                    )
+            )
+        }
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(primary.copy(alpha = 0.55f), Color.Transparent),
+                    listOf(primary.copy(alpha = 0.42f), Color.Transparent),
                     center = Offset(size.width * 0.88f, size.height * 0.12f),
                     radius = size.width * 0.55f,
                 ),
@@ -458,17 +491,17 @@ private fun HeroCard(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(secondary.copy(alpha = 0.35f), Color.Transparent),
-                    center = Offset(size.width * 0.1f, size.height * 1.05f),
+                    listOf(secondary.copy(alpha = 0.26f), Color.Transparent),
+                    center = Offset(size.width * 0.08f, size.height * 1.05f),
                     radius = size.width * 0.6f,
                 ),
                 radius = size.width * 0.6f,
-                center = Offset(size.width * 0.1f, size.height * 1.05f),
+                center = Offset(size.width * 0.08f, size.height * 1.05f),
             )
             drawCircle(
                 color = tertiary.copy(alpha = 0.18f),
-                radius = size.width * 0.22f,
-                center = Offset(size.width * 0.78f, size.height * 0.3f),
+                radius = size.width * 0.2f,
+                center = Offset(size.width * 0.8f, size.height * 0.3f),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f),
             )
         }
@@ -481,14 +514,18 @@ private fun HeroCard(
             Column {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.12f),
+                    color = Color.White.copy(alpha = 0.13f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        Color.White.copy(alpha = 0.18f),
+                    ),
                 ) {
                     Text(
                         "NOVA SELECTS",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -503,7 +540,7 @@ private fun HeroCard(
                     track?.let { "Start with ${it.title}" }
                         ?: "Local files, live radio and open music in one player.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.68f),
+                    color = Color.White.copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -512,12 +549,16 @@ private fun HeroCard(
                 if (track != null) {
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = Color.White,
-                        contentColor = Color(0xFF170A25),
+                        color = Color.White.copy(alpha = 0.94f),
+                        contentColor = Color(0xFF14151C),
                         onClick = onPlay,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            Color.White.copy(alpha = 0.5f),
+                        ),
                     ) {
                         Row(
-                            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            Modifier.padding(horizontal = 17.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -537,9 +578,13 @@ private fun HeroCard(
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.1f),
+                    color = Color.White.copy(alpha = 0.10f),
                     contentColor = Color.White,
                     onClick = onExplore,
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        Color.White.copy(alpha = 0.16f),
+                    ),
                 ) {
                     Row(
                         Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

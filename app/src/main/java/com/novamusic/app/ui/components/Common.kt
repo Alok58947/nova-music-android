@@ -40,9 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.novamusic.app.core.model.ProviderIds
-import com.novamusic.app.ui.theme.NovaBlack
+import com.novamusic.app.ui.theme.LocalNovaGlass
 import com.novamusic.app.ui.theme.NovaMuted
-import com.novamusic.app.ui.theme.NovaSurface
 
 fun providerDisplayName(providerId: String): String = when (providerId) {
     ProviderIds.LOCAL -> "On device"
@@ -67,32 +66,86 @@ fun NovaBackground(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
+    val tertiary = MaterialTheme.colorScheme.tertiary
     val background = MaterialTheme.colorScheme.background
+    val glass = LocalNovaGlass.current
     Box(modifier = modifier.fillMaxSize().background(background)) {
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(background, background, Color(0xFF050208).copy(alpha = 0.96f)),
+            if (glass) {
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF0D101A),
+                            background,
+                            Color(0xFF05060A),
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, size.height),
+                    )
                 )
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(primary.copy(alpha = 0.20f), Color.Transparent),
-                    center = Offset(size.width * 0.92f, -size.height * 0.02f),
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(primary.copy(alpha = 0.26f), Color.Transparent),
+                        center = Offset(size.width * 0.88f, -size.height * 0.04f),
+                        radius = size.width * 0.95f,
+                    ),
+                    radius = size.width * 0.95f,
+                    center = Offset(size.width * 0.88f, -size.height * 0.04f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(secondary.copy(alpha = 0.16f), Color.Transparent),
+                        center = Offset(-size.width * 0.2f, size.height * 0.42f),
+                        radius = size.width * 0.85f,
+                    ),
+                    radius = size.width * 0.85f,
+                    center = Offset(-size.width * 0.2f, size.height * 0.42f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(tertiary.copy(alpha = 0.12f), Color.Transparent),
+                        center = Offset(size.width * 0.62f, size.height * 1.02f),
+                        radius = size.width * 0.9f,
+                    ),
                     radius = size.width * 0.9f,
-                ),
-                radius = size.width * 0.9f,
-                center = Offset(size.width * 0.92f, -size.height * 0.02f),
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(secondary.copy(alpha = 0.10f), Color.Transparent),
-                    center = Offset(-size.width * 0.15f, size.height * 0.62f),
+                    center = Offset(size.width * 0.62f, size.height * 1.02f),
+                )
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.035f),
+                            Color.Transparent,
+                            Color.White.copy(alpha = 0.018f),
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, size.height * 0.7f),
+                    )
+                )
+            } else {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(background, background, Color(0xFF050208).copy(alpha = 0.96f)),
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(primary.copy(alpha = 0.20f), Color.Transparent),
+                        center = Offset(size.width * 0.92f, -size.height * 0.02f),
+                        radius = size.width * 0.9f,
+                    ),
+                    radius = size.width * 0.9f,
+                    center = Offset(size.width * 0.92f, -size.height * 0.02f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(secondary.copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(-size.width * 0.15f, size.height * 0.62f),
+                        radius = size.width * 0.8f,
+                    ),
                     radius = size.width * 0.8f,
-                ),
-                radius = size.width * 0.8f,
-                center = Offset(-size.width * 0.15f, size.height * 0.62f),
-            )
+                    center = Offset(-size.width * 0.15f, size.height * 0.62f),
+                )
+            }
         }
         content()
     }
@@ -113,16 +166,16 @@ fun SectionHeader(
         Column(Modifier.weight(1f)) {
             if (eyebrow != null) {
                 Text(
-                    text = eyebrow.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = eyebrow,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(3.dp))
             }
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -148,16 +201,33 @@ fun FilterPill(
     modifier: Modifier = Modifier,
 ) {
     val primary = MaterialTheme.colorScheme.primary
+    val glass = LocalNovaGlass.current
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = if (selected) primary else MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = if (selected) null else androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-        ),
+        color = when {
+            glass && selected -> Color.White.copy(alpha = 0.16f)
+            glass -> Color.White.copy(alpha = 0.045f)
+            selected -> primary
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = when {
+            glass -> Color.White
+            selected -> MaterialTheme.colorScheme.onPrimary
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        border = when {
+            glass -> androidx.compose.foundation.BorderStroke(
+                1.dp,
+                Color.White.copy(alpha = if (selected) 0.24f else 0.09f),
+            )
+            selected -> null
+            else -> androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+            )
+        },
     ) {
         Text(
             text = text,
@@ -255,26 +325,32 @@ fun GradientPill(
             MaterialTheme.colorScheme.secondary,
         )
     )
+    val glass = LocalNovaGlass.current
+    val contentColor = if (glass) Color(0xFF11131A) else Color(0xFF140A1F)
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = Color.Transparent,
+        color = if (glass) Color.White.copy(alpha = 0.92f) else Color.Transparent,
+        border = if (glass) androidx.compose.foundation.BorderStroke(
+            1.dp,
+            Color.White.copy(alpha = 0.5f),
+        ) else null,
     ) {
         Row(
             modifier = Modifier
-                .background(gradient)
+                .then(if (glass) Modifier else Modifier.background(gradient))
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = Color(0xFF140A1F), modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
             }
             Text(
                 text,
                 style = MaterialTheme.typography.labelLarge,
-                color = Color(0xFF140A1F),
+                color = contentColor,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -322,8 +398,8 @@ fun LoadingRows(modifier: Modifier = Modifier, rows: Int = 6) {
                 Box(
                     Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(NovaSurface.copy(alpha = alpha))
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha))
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -331,8 +407,8 @@ fun LoadingRows(modifier: Modifier = Modifier, rows: Int = 6) {
                         Modifier
                             .fillMaxWidth(0.6f)
                             .height(13.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(NovaSurface.copy(alpha = alpha))
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha))
                     )
                     Spacer(Modifier.height(8.dp))
                     Box(
@@ -340,7 +416,7 @@ fun LoadingRows(modifier: Modifier = Modifier, rows: Int = 6) {
                             .fillMaxWidth(0.35f)
                             .height(10.dp)
                             .clip(RoundedCornerShape(5.dp))
-                            .background(NovaSurface.copy(alpha = alpha * 0.7f))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha * 0.7f))
                     )
                 }
             }
