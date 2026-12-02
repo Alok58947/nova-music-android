@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nova_black">#000000</color>
+    <color name="nova_deep">#08040D</color>
+    <color name="nova_surface">#120B1B</color>
+    <color name="nova_violet">#B56BFF</color>
+    <color name="nova_magenta">#FF3D9A</color>
+    <color name="nova_cyan">#38E8FF</color>
+    <color name="nova_white">#FFFFFF</color>
+</resources>

@@ -1,0 +1,97 @@
+# NOVA MUSIC
+
+NOVA MUSIC is a native Android music player built around **legal, free music sources**. It combines a local on-device library, community internet radio, Creative Commons audio from Openverse, and an optional Jamendo integration that uses your own free API key.
+
+> **Status:** work in progress. Build and test results are documented in [docs/TESTING.md](docs/TESTING.md). Features that could not be verified on hardware are listed there and are not advertised as working.
+
+## Highlights
+
+- **Premium AMOLED interface** — deep black, dark purple, neon violet/magenta/cyan gradients, custom vector NOVA mark, bundled Outfit typeface.
+- **Real playback** — Media3 ExoPlayer, background `MediaSessionService`, notification and lock-screen controls, queue, shuffle, repeat, buffering and error states.
+- **Library** — favorites, custom playlists, playback history, offline downloads for permitted Jamendo tracks, local MediaStore library.
+- **Free providers** — Radio Browser (no key), Openverse (no key), Jamendo (free developer key), local files. Each can be disabled independently.
+- **Audio tools** — device equalizer and bass boost bound to the real audio session, sleep timer, LRC lyrics for local files, live waveform visualizer (with microphone permission).
+- **Privacy first** — no analytics, no ads, no tracking. Your Jamendo key and library stay on the device.
+
+## Providers and legal scope
+
+| Provider | Key required | Playback | Notes |
+|---|---|---|---|
+| On this device | No | Yes | Android MediaStore, scoped storage |
+| Radio Browser | No | Yes | HTTPS community radio streams only |
+| Openverse | No | Yes | Creative Commons / public-domain audio; attribution shown |
+| Jamendo | Free developer key | Yes | Official API, CC-licensed catalogue; downloads only when the API permits |
+| Spotify | — | External app only | The official Spotify SDK does not allow third-party in-app streaming of the full catalogue |
+| YouTube Music | — | External app only | No official public playback API for third-party players |
+| JioSaavn | — | Not integrated | No official public API; no scraping or access-control bypass is included |
+
+NOVA MUSIC **does not** bypass DRM, subscriptions, geo-restrictions, or access controls. See [docs/PROVIDERS.md](docs/PROVIDERS.md).
+
+## Build
+
+### Requirements
+
+- JDK 17 or newer
+- Android SDK Platform 35 and Build Tools 35
+- Android 12 (API 31) or newer device
+
+### Standard desktop build
+
+```bash
+git clone <repo-url>
+cd nova-music-android
+./gradlew assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Termux / aarch64 (this project's validated path)
+
+Android's official build tools are x86_64-only. On aarch64 Linux/Termux, install the portable toolchain and official Termux `aapt2`:
+
+```bash
+./scripts/setup-toolchain.sh
+./scripts/build.sh :app:assembleDebug
+```
+
+`setup-toolchain.sh` keeps everything inside `.toolchain/` (gitignored) and does not modify system packages or OpenCode.
+
+### API keys
+
+No key is required to use local music, Radio Browser, or Openverse.
+
+Jamendo is optional:
+
+1. Create a free developer account at <https://developer.jamendo.com/v3.0>.
+2. Copy the Client ID.
+3. Open **Settings → Providers → Jamendo** and paste the key.
+
+Keys are never committed to this repository. The app stores the key in app-private DataStore storage. Never add keys to source files or build config in a fork.
+
+## Installation
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+On a device without ADB, open the APK in a file manager and allow installation from that app. If Android blocks the debug build due to an existing installation with a different signature, uninstall the old copy first.
+
+## Project layout
+
+```
+app/src/main/java/com/novamusic/app/
+├── core/          domain models, LRC parser, formatting
+├── data/          Room, DataStore, providers, repositories, downloads
+├── playback/      Media3 service, controller, equalizer, visualizer
+├── di/            Hilt modules
+└── ui/            Compose theme, screens and components
+```
+
+Architecture details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License and credits
+
+Application code: Apache License 2.0 (see [LICENSE](LICENSE)).
+Bundled Outfit font: SIL Open Font License 1.1 (see `app/src/main/res/raw/outfit_ofl.txt`).
+
+Third-party libraries remain under their own licenses; see the in-app About screen and the dependency table in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

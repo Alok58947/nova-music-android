@@ -1,0 +1,21 @@
+# NOVA MUSIC
+*.iml
+.gradle/
+.kotlin/
+.idea/
+local.properties
+.toolchain/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+!debug.keystore
+.DS_Store
+Thumbs.db
+app/release/
+dist/*.apk
+dist/*.aab
